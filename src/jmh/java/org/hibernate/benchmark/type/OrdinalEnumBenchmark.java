@@ -3,6 +3,7 @@ package org.hibernate.benchmark.type;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -12,14 +13,25 @@ import org.hibernate.SessionFactory;
 import org.hibernate.boot.MetadataSources;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.openjdk.jmh.annotations.Benchmark;
+import org.openjdk.jmh.annotations.BenchmarkMode;
+import org.openjdk.jmh.annotations.Fork;
 import org.openjdk.jmh.annotations.Level;
+import org.openjdk.jmh.annotations.Measurement;
+import org.openjdk.jmh.annotations.Mode;
+import org.openjdk.jmh.annotations.OutputTimeUnit;
 import org.openjdk.jmh.annotations.Param;
 import org.openjdk.jmh.annotations.Scope;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.TearDown;
+import org.openjdk.jmh.annotations.Warmup;
 
 @State(Scope.Benchmark)
+@BenchmarkMode(Mode.AverageTime)
+@OutputTimeUnit(TimeUnit.MILLISECONDS)
+@Fork(value = 1, jvmArgs = {"-Xms64m", "-Xmx512m"})
+@Warmup(iterations = 5, time = 5)
+@Measurement(iterations = 5, time = 5)
 public class OrdinalEnumBenchmark {
     private static final int ROWS = 10_000;
     private static final String URL = "jdbc:h2:mem:ordinal_enum_benchmark;DB_CLOSE_DELAY=-1";
@@ -56,9 +68,9 @@ public class OrdinalEnumBenchmark {
             factory = new MetadataSources(registry).addAnnotatedClass(itemType)
                     .buildMetadata().buildSessionFactory();
         }
-        catch (RuntimeException | Error failure) {
+        catch (Exception e) {
             StandardServiceRegistryBuilder.destroy(registry);
-            throw failure;
+            throw new IllegalStateException(e);
         }
         try (var connection = DriverManager.getConnection(URL);
              var statement = connection.prepareStatement(

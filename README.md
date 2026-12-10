@@ -19,10 +19,10 @@ Run the full set of enum sizes for Hibernate 7:
 ./gradlew jmh -Porm=hibernate7
 ```
 
-For a shorter run, choose specific sizes and use one fork:
+By default, each size runs in one fork with five 5-second warmup iterations and five 5-second measurement iterations. For a shorter run, choose specific sizes:
 
 ```sh
-./gradlew jmh -Porm=hibernate7 -PenumSizes=1,320 -PjmhForks=1
+./gradlew jmh -Porm=hibernate7 -PenumSizes=1,320
 ```
 
 Run comparison variants one at a time on the same JDK and with the same JMH settings.

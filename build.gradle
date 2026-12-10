@@ -1,8 +1,8 @@
 plugins {
     id 'java'
-    alias(libs.plugins.jmh)
+    alias libs.plugins.jmh
 }
-
+1
 def hibernateVersions = [
     hibernate5: libs.hibernate5,
     hibernate6: libs.hibernate6,
@@ -41,16 +41,15 @@ def mode = providers.gradleProperty('jmhMode').getOrElse('avgt')
 jmh {
     jmhVersion = libs.versions.jmh.get()
     includes = ['.*OrdinalEnumBenchmark.readOrdinals$']
-    fork = providers.gradleProperty('jmhForks').getOrElse('2').toInteger()
-    warmupIterations = 3
-    iterations = 4
-    warmup = '1s'
-    timeOnIteration = '1s'
-    benchmarkMode = [mode]
-    timeUnit = mode == 'thrpt' ? 's' : 'ms'
+    if (providers.gradleProperty('jmhForks').isPresent()) {
+        fork = providers.gradleProperty('jmhForks').get().toInteger()
+    }
+    if (providers.gradleProperty('jmhMode').isPresent()) {
+        benchmarkMode = [mode]
+        timeUnit = mode == 'thrpt' ? 's' : 'ms'
+    }
     profilers = ['gc']
     failOnError = true
-    jvmArgs = ['-Xms64m', '-Xmx512m']
     resultFormat = 'JSON'
     resultsFile = layout.buildDirectory.file("results/jmh/${variant}${mode == 'thrpt' ? '-throughput' : ''}.json")
     if (providers.gradleProperty('enumSizes').isPresent()) {
