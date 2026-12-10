@@ -1,0 +1,60 @@
+plugins {
+    id 'java'
+    alias(libs.plugins.jmh)
+}
+
+def hibernateVersions = [
+    hibernate5: libs.hibernate5,
+    hibernate6: libs.hibernate6,
+    hibernate7: libs.hibernate7,
+    snapshot: libs.hibernate.snapshot
+]
+def variant = providers.gradleProperty('orm').getOrElse('hibernate7')
+def hibernate = hibernateVersions[variant]
+if (hibernate == null) {
+    throw new GradleException("Unknown ORM variant: ${variant}")
+}
+
+repositories {
+    mavenLocal {
+        content {
+            includeVersion('org.hibernate.orm', 'hibernate-core', libs.versions.hibernate.snapshot.get())
+            includeVersion('org.hibernate.orm', 'hibernate-platform', libs.versions.hibernate.snapshot.get())
+        }
+    }
+    mavenCentral()
+}
+
+dependencies {
+    jmh hibernate
+    jmh libs.h2
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+def mode = providers.gradleProperty('jmhMode').getOrElse('avgt')
+
+jmh {
+    jmhVersion = libs.versions.jmh.get()
+    includes = ['.*OrdinalEnumBenchmark.readOrdinals$']
+    fork = providers.gradleProperty('jmhForks').getOrElse('2').toInteger()
+    warmupIterations = 3
+    iterations = 4
+    warmup = '1s'
+    timeOnIteration = '1s'
+    benchmarkMode = [mode]
+    timeUnit = mode == 'thrpt' ? 's' : 'ms'
+    profilers = ['gc']
+    failOnError = true
+    jvmArgs = ['-Xms64m', '-Xmx512m']
+    resultFormat = 'JSON'
+    resultsFile = layout.buildDirectory.file("results/jmh/${variant}${mode == 'thrpt' ? '-throughput' : ''}.json")
+    if (providers.gradleProperty('enumSizes').isPresent()) {
+        def sizes = objects.listProperty(String).value(providers.gradleProperty('enumSizes').get().split(',').toList())
+        benchmarkParameters.set([enumSize: sizes])
+    }
+}

@@ -1,0 +1,19 @@
+[versions]
+hibernate5 = "5.6.15.Final"
+hibernate6 = "6.6.59.Final"
+hibernate7 = "7.4.18.Final"
+# Built from local Hibernate ORM sources with the enum constants cache change and published to Maven Local.
+hibernate-snapshot = "8.1.0-SNAPSHOT"
+h2 = "2.3.232"
+jmh = "1.37"
+jmhPlugin = "0.7.2"
+
+[libraries]
+hibernate5 = { module = "org.hibernate:hibernate-core-jakarta", version.ref = "hibernate5" }
+hibernate6 = { module = "org.hibernate.orm:hibernate-core", version.ref = "hibernate6" }
+hibernate7 = { module = "org.hibernate.orm:hibernate-core", version.ref = "hibernate7" }
+hibernate-snapshot = { module = "org.hibernate.orm:hibernate-core", version.ref = "hibernate-snapshot" }
+h2 = { module = "com.h2database:h2", version.ref = "h2" }
+
+[plugins]
+jmh = { id = "me.champeau.jmh", version.ref = "jmhPlugin" }
